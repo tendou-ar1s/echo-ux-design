@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@300;500;600&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.20261111f.css">
+<link rel="stylesheet" href="style.20261128a.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='30' fill='none' stroke='%23C8A96A' stroke-width='3'/><circle cx='50' cy='50' r='16' fill='none' stroke='%23C8A96A' stroke-width='3' opacity='0.6'/></svg>">
 </head>
 <body>
@@ -48,8 +48,15 @@
       </h1>
       <p class="lede reveal" style="--d:520ms">
         一屏。一次呼吸。一段只属于此刻的声音。<br>
-        不需要注册，不留痕，随时可以离开。
+        不需要注册，只用三分钟。
       </p>
+
+      <!-- 持续性：回访状态 -->
+      <div class="streak reveal" id="streakBox" style="--d:620ms" hidden>
+        <div class="streak__dots" id="streakDots" aria-hidden="true"></div>
+        <p class="streak__text" id="streakText"></p>
+      </div>
+
       <div class="intro__actions reveal" style="--d:680ms">
         <button class="btn btn--primary" id="enterBtn">
           <span>进入回声</span>
@@ -168,7 +175,8 @@
       <ul>
         <li><strong>一次只做一件事</strong>：选情绪 → 呼吸 → 写一句 → 收到回响。</li>
         <li><strong>不建内容池</strong>：没有广场、没有评论区、没有好友列表。</li>
-        <li><strong>数据不留存</strong>：你写的话只在本地生成卡片，不发送到服务器。</li>
+        <li><strong>只存在你手机里</strong>：使用记录与情绪轨迹仅存本地，不上传服务器。</li>
+        <li><strong>鼓励回来</strong>：连续使用会积累天数，呼吸引导也随之渐进。</li>
       </ul>
       <p class="modal__meta">纯静态实现 · 服务器零计算 · 音乐为实时合成，无音频文件下载</p>
     </div>
@@ -196,6 +204,6 @@
 
 <canvas id="cardCanvas" width="1080" height="1440" hidden></canvas>
 
-<script src="app.20261111f.js"></script>
+<script src="app.20261128a.js"></script>
 </body>
 </html>
