@@ -1006,6 +1006,8 @@
       $('#breathPhase').textContent = '准备';
       stopBreathing();
       goTo('intro');
+      // 立即刷新主页统计卡：次数与坚持天数实时更新，无需刷新页面
+      renderStreak();
     });
 
     // 返回
