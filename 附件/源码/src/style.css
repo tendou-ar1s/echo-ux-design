@@ -356,6 +356,53 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 
 .intro .hint { margin-top: 34px; }
 
+/* ============ 持续性：回访状态 ============ */
+.streak {
+  margin-top: 30px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.streak__dots {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.streak__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(242, 239, 233, 0.18);
+  transition: background 0.4s var(--ease-out);
+}
+.streak__dot.is-filled {
+  background: var(--gold);
+  box-shadow: 0 0 8px 1px var(--gold-dim);
+}
+
+.streak__text {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  font-weight: 300;
+}
+
+.final__streak {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  font-weight: 300;
+  margin: -20px 0 34px;
+  padding: 10px 18px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 100px;
+  display: inline-block;
+  background: rgba(200, 169, 106, 0.06);
+}
+
 /* 入场动画 */
 .reveal {
   opacity: 0;
@@ -925,6 +972,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     line-height: 2.0;
   }
   .lede br { display: none; }  /* 手机上任其自然换行，避免硬断行产生孤字 */
+  .streak { margin-top: 22px; }
+  .streak__text { font-size: 11.5px; }
+  .final__streak { margin-bottom: 28px; font-size: 11.5px; }
   .intro__actions {
     margin-top: 38px;
     flex-direction: column;
