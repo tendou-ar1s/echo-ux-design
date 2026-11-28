@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@300;500;600&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.20261128a.css">
+<link rel="stylesheet" href="style.20261128b.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='30' fill='none' stroke='%23C8A96A' stroke-width='3'/><circle cx='50' cy='50' r='16' fill='none' stroke='%23C8A96A' stroke-width='3' opacity='0.6'/></svg>">
 </head>
 <body>
@@ -51,10 +51,16 @@
         不需要注册，只用三分钟。
       </p>
 
-      <!-- 持续性：回访状态 -->
-      <div class="streak reveal" id="streakBox" style="--d:620ms" hidden>
-        <div class="streak__dots" id="streakDots" aria-hidden="true"></div>
-        <p class="streak__text" id="streakText"></p>
+      <!-- 持续性：回访状态（主页显眼处） -->
+      <div class="streak-card reveal" id="streakBox" style="--d:620ms" hidden>
+        <div class="streak-card__flame" aria-hidden="true">✦</div>
+        <div class="streak-card__main">
+          <span class="streak-card__num" id="streakNum">0</span>
+          <span class="streak-card__unit" id="streakUnit">天</span>
+        </div>
+        <p class="streak-card__title" id="streakTitle">坚持第 1 天</p>
+        <p class="streak-card__sub" id="streakSub">累计使用 1 次</p>
+        <div class="streak-card__dots" id="streakDots" aria-hidden="true"></div>
       </div>
 
       <div class="intro__actions reveal" style="--d:680ms">
@@ -204,6 +210,6 @@
 
 <canvas id="cardCanvas" width="1080" height="1440" hidden></canvas>
 
-<script src="app.20261128a.js"></script>
+<script src="app.20261128b.js"></script>
 </body>
 </html>
