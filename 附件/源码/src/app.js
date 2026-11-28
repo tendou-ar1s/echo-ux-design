@@ -505,6 +505,71 @@
   /* ============================================
      3. 状态与 DOM
      ============================================ */
+
+  /**
+   * 持续性：本地持久化（localStorage）
+   * 原则：数据只存本机，不上传服务器 —— 延续"不留痕"的隐私承诺
+   */
+  const STORE_KEY = 'echo_usage_v1';
+
+  function loadUsage() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* 隐私模式等场景可能抛错，静默降级 */ }
+    return { count: 0, streak: 0, lastDate: '', moods: [], echoes: [] };
+  }
+
+  function saveUsage(u) {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(u));
+    } catch (e) { /* 降级：不持久化，不影响当次体验 */ }
+  }
+
+  /**
+   * 记录一次完成：更新使用次数与连续天数
+   * 连续天数规则：当天已记过不重复计；与上次相隔 1 天续上；超过 1 天则重置为 1
+   */
+  function recordSession(moodId) {
+    const u = loadUsage();
+    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD（UTC，够用）
+
+    u.count += 1;
+
+    if (u.lastDate === today) {
+      // 同一天再次使用：次数累加，连续天数不变
+    } else {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      u.streak = u.lastDate === yesterday ? u.streak + 1 : 1;
+    }
+    u.lastDate = today;
+
+    if (moodId) {
+      u.moods.push({ m: moodId, d: today });
+      if (u.moods.length > 60) u.moods = u.moods.slice(-60); // 只留最近 60 条
+    }
+    saveUsage(u);
+    return u;
+  }
+
+  /** 计算某情绪最近一周的出现次数，用于"你最近常是…" */
+  function recentMoodCounts(u, days = 7) {
+    const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+    const counts = {};
+    (u.moods || []).forEach(({ m, d }) => {
+      if (d >= since) counts[m] = (counts[m] || 0) + 1;
+    });
+    return counts;
+  }
+
+  /** 根据累计次数决定本次呼吸轮次（渐进：1→2→3→4 轮封顶） */
+  function breathRoundsFor(count) {
+    if (count >= 12) return 4;
+    if (count >= 6)  return 3;
+    if (count >= 2)  return 2;
+    return 1;
+  }
+
   const state = {
     mood: null,
     breathRunning: false,
@@ -546,7 +611,7 @@
     { phase: 'hold',   label: '停',   ms: 2000, text: '轻轻停住' },
     { phase: 'exhale', label: '呼气', ms: 6000, text: '缓缓呼气' }
   ];
-  const TOTAL_ROUNDS = 4;
+  const TOTAL_ROUNDS = breathRoundsFor(loadUsage().count);
 
   function startBreathing() {
     if (state.breathRunning) return;
@@ -725,6 +790,26 @@
     noteEl.textContent = '这段回声已被风带走，没有被保存。';
     goTo('final');
     Music.chime();
+
+    // 持续性：记录这次完成
+    const u = recordSession(state.mood ? state.mood.id : null);
+    const streakNote = document.getElementById('finalStreak') ||
+      (() => {
+        const el = document.createElement('p');
+        el.id = 'finalStreak';
+        el.className = 'final__streak';
+        const quote = document.getElementById('finalNote');
+        if (quote && quote.parentNode) quote.parentNode.insertBefore(el, quote.nextSibling);
+        return el;
+      })();
+    if (u.count >= 2) {
+      streakNote.textContent = u.streak > 1
+        ? `已连续 ${u.streak} 天 · 明天也留三分钟给自己`
+        : '明天再来，三分钟也是积累';
+      streakNote.style.display = '';
+    } else {
+      streakNote.style.display = 'none';
+    }
   }
 
   /* ============================================
@@ -993,14 +1078,69 @@
   /* ============================================
      9. 启动
      ============================================ */
+
+  /**
+   * 渲染入口页的回访状态（持续性）
+   * - 第 1 次：不显示，避免干扰
+   * - 之后：显示"第 N 次回来 · 连续 M 天" + 最近 7 天情绪分布点
+   */
+  function renderStreak() {
+    const box = $('#streakBox');
+    if (!box) return;
+    const u = loadUsage();
+    if (u.count < 1) { box.hidden = true; return; }
+
+    box.hidden = false;
+
+    const text = $('#streakText');
+    if (u.count === 1) {
+      text.textContent = '这是你第 2 次回到回声 —— 每一次都算数。';
+    } else if (u.streak > 1) {
+      text.textContent = `第 ${u.count} 次回来 · 已连续 ${u.streak} 天`;
+    } else {
+      text.textContent = `第 ${u.count} 次回来`;
+    }
+
+    // 最近 7 天情绪分布点（最多画 7 个点）
+    const dots = $('#streakDots');
+    dots.innerHTML = '';
+    const counts = recentMoodCounts(u, 7);
+    const moodColor = {};
+    MOODS.forEach(m => { moodColor[m.id] = m.color; });
+
+    const last7 = Array.from({ length: 7 }, (_, i) =>
+      new Date(Date.now() - (6 - i) * 86400000).toISOString().slice(0, 10));
+    const daySet = {};
+    (u.moods || []).forEach(({ m, d }) => { if (!daySet[d]) daySet[d] = m; });
+
+    last7.forEach(d => {
+      const dot = document.createElement('span');
+      dot.className = 'streak__dot';
+      const mood = daySet[d];
+      if (mood && moodColor[mood]) {
+        dot.style.background = moodColor[mood];
+        dot.classList.add('is-filled');
+      }
+      dots.appendChild(dot);
+    });
+
+    // 语义提示
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    if (top) {
+      const m = MOODS.find(x => x.id === top[0]);
+      if (m) text.textContent += ` · 最近常是「${m.name}」`;
+    }
+  }
+
   function init() {
     renderMoods();
     bind();
     // 预置第一屏动画
     goTo('intro');
+    renderStreak();
 
     // 版本标记：便于排查"手机加载了旧版"的问题
-    window.__ECHO_VERSION__ = '2026-11-11-breath-audio';
+    window.__ECHO_VERSION__ = '2026-11-28-persistence';
 
     // 调试/截图用：?scene=mood
     const q = new URLSearchParams(location.search).get('scene');
