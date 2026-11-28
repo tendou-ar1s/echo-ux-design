@@ -1080,31 +1080,33 @@
      ============================================ */
 
   /**
-   * 渲染入口页的回访状态（持续性）
-   * - 第 1 次：不显示，避免干扰
-   * - 之后：显示"第 N 次回来 · 连续 M 天" + 最近 7 天情绪分布点
+   * 渲染主页显眼的回访统计卡（持续性）
+   * 大数字 = 坚持天数（streak）；副信息 = 累计次数；底部 = 最近 7 天情绪点
    */
   function renderStreak() {
     const box = $('#streakBox');
     if (!box) return;
     const u = loadUsage();
-    if (u.count < 1) { box.hidden = true; return; }
+
+    // 从未用过或仅用 1 次：不显示大卡（首次体验不加压力）
+    if (u.count < 2) { box.hidden = true; return; }
 
     box.hidden = false;
 
-    const text = $('#streakText');
-    if (u.count === 1) {
-      text.textContent = '这是你第 2 次回到回声 —— 每一次都算数。';
-    } else if (u.streak > 1) {
-      text.textContent = `第 ${u.count} 次回来 · 已连续 ${u.streak} 天`;
-    } else {
-      text.textContent = `第 ${u.count} 次回来`;
-    }
+    const num = $('#streakNum');
+    const unit = $('#streakUnit');
+    const title = $('#streakTitle');
+    const sub = $('#streakSub');
 
-    // 最近 7 天情绪分布点（最多画 7 个点）
+    const streak = u.streak || 1;
+    num.textContent = String(streak);
+    unit.textContent = '天';
+    title.textContent = streak > 1 ? `坚持第 ${streak} 天` : '今天也来了';
+    sub.textContent = `累计使用 ${u.count} 次`;
+
+    // 最近 7 天情绪分布点
     const dots = $('#streakDots');
     dots.innerHTML = '';
-    const counts = recentMoodCounts(u, 7);
     const moodColor = {};
     MOODS.forEach(m => { moodColor[m.id] = m.color; });
 
@@ -1115,7 +1117,7 @@
 
     last7.forEach(d => {
       const dot = document.createElement('span');
-      dot.className = 'streak__dot';
+      dot.className = 'streak-card__dot';
       const mood = daySet[d];
       if (mood && moodColor[mood]) {
         dot.style.background = moodColor[mood];
@@ -1123,13 +1125,6 @@
       }
       dots.appendChild(dot);
     });
-
-    // 语义提示
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-    if (top) {
-      const m = MOODS.find(x => x.id === top[0]);
-      if (m) text.textContent += ` · 最近常是「${m.name}」`;
-    }
   }
 
   function init() {
